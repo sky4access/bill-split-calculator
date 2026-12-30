@@ -1,0 +1,78 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Bill split calculator POC with S3, API Gateway, and Lambda.
+
+Globals:
+  Function:
+    Timeout: 10
+    MemorySize: 128
+    Runtime: python3.15
+    Architectures:
+      - arm64
+
+Resources:
+  SplitApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowHeaders:
+          - content-type
+        AllowMethods:
+          - POST
+          - OPTIONS
+
+  SplitFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: bill-split-calculator
+      CodeUri: src/
+      Handler: app.lambda_handler
+      Events:
+        Split:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SplitApi
+            Path: /split
+            Method: POST
+
+  WebsiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub bill-split-calculator-${AWS::AccountId}-${AWS::Region}
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerPreferred
+
+  WebsiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebsiteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicReadWebsite
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub ${WebsiteBucket.Arn}/*
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the split API
+    Value: !GetAtt SplitApi.ApiEndpoint
+  WebsiteUrl:
+    Description: S3 static website URL
+    Value: !GetAtt WebsiteBucket.WebsiteURL
+  WebsiteBucketName:
+    Description: Bucket that hosts the static page
+    Value: !Ref WebsiteBucket

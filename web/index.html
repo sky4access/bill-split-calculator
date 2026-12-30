@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bill Split Calculator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="card">
+      <p class="eyebrow">AWS Lambda POC</p>
+      <h1>Bill Split Calculator</h1>
+      <p class="lede">
+        Enter the bill, tip, and party size. The page sends those values to a
+        Lambda function and shows the split.
+      </p>
+
+      <form id="split-form">
+        <label>
+          Bill amount
+          <input id="bill" name="bill" type="number" min="0.01" step="0.01" value="86.40" required />
+        </label>
+        <label>
+          Tip percent
+          <input id="tipPercent" name="tipPercent" type="number" min="0" max="100" step="0.1" value="18" required />
+        </label>
+        <label>
+          Number of people
+          <input id="people" name="people" type="number" min="1" step="1" value="3" required />
+        </label>
+        <button type="submit">Calculate</button>
+      </form>
+
+      <p id="status" class="status" hidden></p>
+
+      <section id="result" class="result" hidden>
+        <div>
+          <span>Tip</span>
+          <strong id="tipAmount"></strong>
+        </div>
+        <div>
+          <span>Total</span>
+          <strong id="total"></strong>
+        </div>
+        <div>
+          <span>Each person</span>
+          <strong id="perPerson"></strong>
+        </div>
+        <p class="note">Amounts are rounded to the nearest cent.</p>
+      </section>
+    </main>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
